@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /books/{id} {
+      allow read: if signedIn() && (resource.data.status == 'approved'
+        || resource.data.ownerId == request.auth.uid || isAdmin());
+      // Users' uploads start as 'pending'. Admin uploads can be 'approved' directly.
+      // Approval vaddu anukunte: 'pending' ni 'approved' ga marchandi.
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == 'approved' && isAdmin()));
+      allow update: if isAdmin();
+      allow delete: if signedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /reports/{id} {
+      allow create: if signedIn();
+      allow read, delete: if isAdmin();
+    }
+  }
+}

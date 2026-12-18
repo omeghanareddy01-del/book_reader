@@ -1,0 +1,21 @@
+name: book_reader
+description: PDF book reader where users upload and read books.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  firebase_storage: ^12.3.4
+  file_picker: ^8.1.2
+  pdfrx: ^1.0.0
+  shared_preferences: ^2.3.2
+
+flutter:
+  uses-material-design: true
